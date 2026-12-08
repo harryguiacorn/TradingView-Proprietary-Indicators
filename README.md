@@ -1,5 +1,37 @@
 # TradingView - Pine script #
 
+## Flip Flop + Ichimoku Cloud (FF+Cloud) ##
+An overlay indicator that combines "Flip Flop" breakout signals with the Ichimoku Cloud and a few supporting tools.
+
+### Reading the chart
+<img width="3558" height="1628" alt="image" src="https://github.com/user-attachments/assets/61da02b9-717f-499c-9ec6-700c6c318180" />
+
+| On the chart | Meaning |
+|---|---|
+| Green ▲ "FF" | Close breaks above the high of the lowest bearish candle in the lookback |
+| Red ▼ "FF" | Close breaks below the low of the highest bullish candle in the lookback |
+| Thin green / red step lines | The levels behind the bullish / bearish signals |
+| Magenta line | Tenkan-sen (9) |
+| Blue line | Kijun-sen (26) |
+| Shaded cloud | Senkou Span A and B (52), displaced 26 bars; green when A is above B, otherwise red |
+| Dots | Chikou Span (dot colour in the chart is customised) |
+| Small arrows | Tenkan/Kijun crosses and, if enabled, Kijun direction changes |
+| Top-right panel | Daily range, daily ATR(14), and bars since the last Tenkan/Kijun cross (negative = bearish) |
+
+An FF signal does not repeat until price has closed back across its level.
+
+### Also included
+
+- Bollinger Bands (20, 2), on by default (not shown in the chart)
+- Optional: multi-timeframe Kijun-sen, Parabolic SAR, London session highlighting
+- Alerts for Tenkan/Kijun crosses
+
+### Notes
+
+- Signals can change until the candle closes. Higher-timeframe values also update while their candle is forming.
+- For information and education only, not financial advice.
+
+
 ## Cloud Legend ##
 ### TK Crosses Period ###
 ![image](https://github.com/harryguiacorn/tradingview/assets/1398153/22c72528-15b6-4488-bbbf-ee1b90b1e1f9)
