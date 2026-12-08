@@ -2,7 +2,7 @@
 // © fxacorn
 
 //@version=6
-indicator("Flip Flop + Ichimoku Cloud", shorttitle="FF+Cloud", overlay=true)
+indicator("Flip Flop + Ichimoku Cloud", shorttitle="FF+Cloud", overlay=true, max_lines_count=500)
 
 // =============================================================================
 // INPUTS: Main + Flip Flop
@@ -97,7 +97,7 @@ bool showTkCross     = input.bool(true,  "Enable Tenkan-sen and Kijun-sen crosse
 int  tenkanLen       = input.int(9,  "Tenkan-Sen (Conversion Line) Periods", minval=1, group=GRP_ICHI)
 int  kijunLen        = input.int(26, "Kijun-Sen (Base Line) Periods", minval=1, group=GRP_ICHI)
 int  senkouBLen      = input.int(52, "Senkou Span 2 Periods", minval=1, group=GRP_ICHI)
-int  displacement    = input.int(26, "Displacement", minval=1, group=GRP_ICHI)
+int  displacement    = input.int(26, "Displacement", minval=1, maxval=250, group=GRP_ICHI)
 
 bool ichiOn = enableIchimoku and showIchimoku
 
@@ -117,12 +117,38 @@ float senkouB = f_midpoint(senkouBLen)
 plot(ichiOn ? tenkan : na, "Tenkan-Sen (Conversion Line)", color=color.new(color.fuchsia, 50), linewidth=4, style=plot.style_stepline)
 plot(ichiOn ? kijun : na, "Kijun-Sen (Base Line)", color=color.new(color.blue, 20), linewidth=4, style=plot.style_stepline)
 plot(ichiOn ? close : na, "Chikou Span (Lagging Line)", offset=-displacement, color=color.white, style=plot.style_circles, linewidth=2, display=showChikou ? display.all : display.none)
-p1 = plot(ichiOn ? senkouA : na, "Senkou Span (Lead 1)", offset=displacement, color=color.new(color.green, 50))
-p2 = plot(ichiOn ? senkouB : na, "Senkou Span (Lead 2)", offset=displacement, color=color.new(color.red, 50))
-// The cloud under this candle was calculated 'displacement' bars ago, so the
-// colour must compare those same values, not the current ones
-bool cloudBullish = senkouA[displacement] > senkouB[displacement]
-fill(p1, p2, color=cloudBullish ? color.new(color.green, 80) : color.new(color.red, 80))
+// The cloud is built in two parts:
+//   1. Up to the latest candle: plots of the values from 'displacement' bars ago
+//   2. Ahead of price: lines and linefills drawn on the last bar
+const color SPAN_A_COLOR     = color.new(color.green, 50)
+const color SPAN_B_COLOR     = color.new(color.red, 50)
+const color CLOUD_BULL_COLOR = color.new(color.green, 80)
+const color CLOUD_BEAR_COLOR = color.new(color.red, 80)
+
+float cloudA = senkouA[displacement]
+float cloudB = senkouB[displacement]
+
+p1 = plot(ichiOn ? cloudA : na, "Senkou Span (Lead 1)", color=SPAN_A_COLOR)
+p2 = plot(ichiOn ? cloudB : na, "Senkou Span (Lead 2)", color=SPAN_B_COLOR)
+fill(p1, p2, color=cloudA > cloudB ? CLOUD_BULL_COLOR : CLOUD_BEAR_COLOR)
+
+// Future cloud: redrawn as the latest candle updates
+var array<line> futureLines = array.new<line>()
+
+if barstate.islast
+    // Deleting the lines also removes the linefills attached to them
+    for ln in futureLines
+        line.delete(ln)
+    array.clear(futureLines)
+
+    if ichiOn
+        for i = 1 to displacement
+            int ago = displacement - i   // bar whose values belong i bars ahead
+            line segA = line.new(bar_index + i - 1, senkouA[ago + 1], bar_index + i, senkouA[ago], color=SPAN_A_COLOR)
+            line segB = line.new(bar_index + i - 1, senkouB[ago + 1], bar_index + i, senkouB[ago], color=SPAN_B_COLOR)
+            linefill.new(segA, segB, senkouA[ago] > senkouB[ago] ? CLOUD_BULL_COLOR : CLOUD_BEAR_COLOR)
+            array.push(futureLines, segA)
+            array.push(futureLines, segB)
 
 // =============================================================================
 // TENKAN / KIJUN CROSSES
