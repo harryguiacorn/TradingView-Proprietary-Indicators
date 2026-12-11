@@ -5,19 +5,21 @@
 indicator("Flip Flop + Ichimoku Cloud", shorttitle="FF+Cloud", overlay=true, max_lines_count=500)
 
 // =============================================================================
-// INPUTS: Main + Flip Flop
+// INPUTS: Main switches (ungrouped = always first) + Flip Flop
 // =============================================================================
-const string GRP_MAIN = "Main Controls"
-const string GRP_FF   = "Flip Flop"
-const string GRP_SESS = "Session Highlight"
-const string GRP_BB   = "Bollinger Bands"
+const string GRP_FF   = "1. Flip Flop"
+const string GRP_SESS = "2. Session Highlight"
+const string GRP_BB   = "3. Bollinger Bands"
 
-bool enableFlipFlop = input.bool(true, "Enable Flip Flop", group=GRP_MAIN)
-bool enableIchimoku = input.bool(true, "Enable Ichimoku Suite", group=GRP_MAIN)
+bool enableFlipFlop = input.bool(true, "Enable Flip Flop")
+bool enableIchimoku = input.bool(true, "Enable Ichimoku Suite")
 
 int  lookbackInput   = input.int(20, "Lookback in bars", minval=1, maxval=4999, group=GRP_FF)
+bool showFFSignals   = input.bool(true, "Show FF signals (triangles)", group=GRP_FF)
 bool showBullBarLow  = input.bool(true, "Show low of highest bullish bar", group=GRP_FF)
 bool showBearBarHigh = input.bool(true, "Show high of lowest bearish bar", group=GRP_FF)
+bool showBreakArrows = input.bool(false, "FF confirmation", group=GRP_FF,
+     tooltip="Buy when a candle closes above BOTH Flip Flop lines, sell when it closes below both. The arrow is drawn on the NEXT candle, as soon as it opens. It only fires when the direction flips, so re-emerging after a dip between the lines gives no new signal.")
 
 // =============================================================================
 // FLIP FLOP
@@ -62,8 +64,34 @@ if enableFlipFlop and bar_index >= lookbackInput
 plot(showBullBarLow ? bullBarLow : na, "Low of Highest Bullish Bar", color=color.red, style=plot.style_stepline)
 plot(showBearBarHigh ? bearBarHigh : na, "High of Lowest Bearish Bar", color=color.green, style=plot.style_stepline)
 
-plotshape(bullSignal, title="FF Bullish", location=location.belowbar, color=color.green, style=shape.triangleup, text="FF")
-plotshape(bearSignal, title="FF Bearish", location=location.abovebar, color=color.red, style=shape.triangledown, text="FF")
+plotshape(showFFSignals and bullSignal, title="FF Bullish", location=location.belowbar, color=color.green, style=shape.triangleup, text="FF")
+plotshape(showFFSignals and bearSignal, title="FF Bearish", location=location.abovebar, color=color.red, style=shape.triangledown, text="FF")
+
+// -----------------------------------------------------------------------------
+// BUY / SELL ARROWS (optional)
+// Buy : candle closes above both Flip Flop lines. Sell: closes below both.
+// Only the first close beyond both lines after the opposite signal counts, so
+// going back between the lines and re-emerging on the same side is ignored.
+// Evaluated on bar close only. The arrow is drawn on the NEXT candle (breakBuy[1]),
+// so it is there the moment that candle opens and never vanishes mid-candle.
+// -----------------------------------------------------------------------------
+var int breakState = 0   // last signal: 1 buy, -1 sell, 0 none yet
+bool breakBuy  = false
+bool breakSell = false
+
+if enableFlipFlop and barstate.isconfirmed and not na(bullBarLow) and not na(bearBarHigh)
+    if close > math.max(bullBarLow, bearBarHigh) and breakState != 1
+        breakState := 1
+        breakBuy   := true
+    else if close < math.min(bullBarLow, bearBarHigh) and breakState != -1
+        breakState := -1
+        breakSell  := true
+
+plotshape(showBreakArrows and breakBuy[1], title="FF Confirmation Buy", location=location.belowbar, color=color.aqua, style=shape.triangleup, text="B", size=size.tiny)
+plotshape(showBreakArrows and breakSell[1], title="FF Confirmation Sell", location=location.abovebar, color=color.orange, style=shape.triangledown, text="S", size=size.tiny)
+
+alertcondition(breakBuy, "Buy Arrow", "Buy: {{ticker}} {{interval}} {{time}}")
+alertcondition(breakSell, "Sell Arrow", "Sell: {{ticker}} {{interval}} {{time}}")
 
 // =============================================================================
 // SESSION HIGHLIGHT (London time, Monday to Friday)
@@ -87,7 +115,7 @@ plot(bbOn ? bbMiddle : na, "BB Middle", color=color.blue, style=plot.style_stepl
 // =============================================================================
 // ICHIMOKU: inputs
 // =============================================================================
-const string GRP_ICHI = "Ichimoku Cloud"
+const string GRP_ICHI = "4. Ichimoku Cloud"
 
 bool showIchimoku    = input.bool(true,  "Show Ichimoku Components", group=GRP_ICHI)
 bool showChikou      = input.bool(true,  "Enable Chikou Span", group=GRP_ICHI)
@@ -201,7 +229,7 @@ plot(ichiOn and newKijunDir == -1 and close < close[displacement] ? close : na, 
 // MULTI-TIMEFRAME KIJUN
 // Note: higher-timeframe values update while their candle is still forming.
 // =============================================================================
-const string GRP_MTF = "Multi-timeframe (MTF)"
+const string GRP_MTF = "5. Multi-timeframe Kijun"
 
 bool showMtf = input.bool(false, "Enable Multi Timeframe Kijun-sen", group=GRP_MTF)
 
@@ -266,7 +294,7 @@ f_kijunLabel(k4, tf4, vis4)
 // =============================================================================
 // ATR PANEL: daily range vs daily ATR, plus TK cross counter
 // =============================================================================
-const string GRP_ATR = "ATR Panel"
+const string GRP_ATR = "6. ATR Panel"
 
 string panelY        = input.string("top", "ATR Panel position", inline="11", options=["top", "middle", "bottom"], group=GRP_ATR)
 string panelX        = input.string("right", "", inline="11", options=["left", "center", "right"], group=GRP_ATR)
@@ -307,7 +335,7 @@ if enableIchimoku and barstate.islast
 // =============================================================================
 // PARABOLIC SAR (follows the Ichimoku master switch)
 // =============================================================================
-const string GRP_SAR = "Parabolic SAR"
+const string GRP_SAR = "7. Parabolic SAR"
 
 bool  showSar      = input.bool(false, "Enable Parabolic SAR", group=GRP_SAR)
 float sarStart     = input.float(0.02, "Start", step=0.01, group=GRP_SAR)
