@@ -11,6 +11,7 @@ const string GRP_FF   = "1. Flip Flop"
 const string GRP_SESS = "2. Session Highlight"
 const string GRP_BB   = "3. Bollinger Bands"
 
+
 bool enableFlipFlop = input.bool(true, "Enable Flip Flop")
 bool enableIchimoku = input.bool(true, "Enable Ichimoku Suite")
 
@@ -61,8 +62,8 @@ if enableFlipFlop and bar_index >= lookbackInput
     if close < bearBarHigh
         bullModeActive := false
 
-plot(showBullBarLow ? bullBarLow : na, "Low of Highest Bullish Bar", color=color.red, style=plot.style_stepline)
-plot(showBearBarHigh ? bearBarHigh : na, "High of Lowest Bearish Bar", color=color.green, style=plot.style_stepline)
+plot(showBullBarLow ? bullBarLow : na, "Low of Highest Bullish Bar", color=color.red, linewidth=3, style=plot.style_stepline)
+plot(showBearBarHigh ? bearBarHigh : na, "High of Lowest Bearish Bar", color=color.green, linewidth=3, style=plot.style_stepline)
 
 plotshape(showFFSignals and bullSignal, title="FF Bullish", location=location.belowbar, color=color.green, style=shape.triangleup, text="FF")
 plotshape(showFFSignals and bearSignal, title="FF Bearish", location=location.abovebar, color=color.red, style=shape.triangledown, text="FF")
@@ -87,8 +88,8 @@ if enableFlipFlop and barstate.isconfirmed and not na(bullBarLow) and not na(bea
         breakState := -1
         breakSell  := true
 
-plotshape(showBreakArrows and breakBuy[1], title="FF Confirmation Buy", location=location.belowbar, color=color.aqua, style=shape.triangleup, text="B", size=size.tiny)
-plotshape(showBreakArrows and breakSell[1], title="FF Confirmation Sell", location=location.abovebar, color=color.orange, style=shape.triangledown, text="S", size=size.tiny)
+plotshape(showBreakArrows and breakBuy[1], title="FF Confirmation Buy", location=location.belowbar, color=color.aqua, style=shape.triangleup, text="FFC B", textcolor=color.aqua, size=size.normal)
+plotshape(showBreakArrows and breakSell[1], title="FF Confirmation Sell", location=location.abovebar, color=color.orange, style=shape.triangledown, text="FFC S", textcolor=color.orange, size=size.normal)
 
 alertcondition(breakBuy, "Buy Arrow", "Buy: {{ticker}} {{interval}} {{time}}")
 alertcondition(breakSell, "Sell Arrow", "Sell: {{ticker}} {{interval}} {{time}}")
@@ -104,7 +105,7 @@ bgcolor(showHours and timeframe.isintraday and inQuietHours ? color.new(color.si
 // =============================================================================
 // BOLLINGER BANDS (follow the Flip Flop master switch)
 // =============================================================================
-bool showBB = input.bool(true, "Display Bollinger Bands", group=GRP_BB)
+bool showBB = input.bool(false, "Display Bollinger Bands", group=GRP_BB)
 
 [bbMiddle, bbUpper, bbLower] = ta.bb(close, 20, 2)
 bool bbOn = enableFlipFlop and showBB
