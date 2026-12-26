@@ -1,9 +1,9 @@
 // This Pine Script™ code is subject to the terms of the Mozilla Public License 2.0 at https://mozilla.org/MPL/2.0/
 // © FxCloudTrader
 
-//@version=5
+//@version=6
 indicator(title="Flip Flop", shorttitle="Flip Flop", overlay=true, precision =4)
-var group_bars = "Flip Flop"
+const string group_bars = "Flip Flop"
 lookbackInput = input.int(20, "Lookback in bars", minval = 1, maxval = 4999, group =  group_bars)
 display_low_of_highest_bull_bar = input(true,"display_low_of_highest_bull_bar", group =  group_bars)
 display_high_of_lowest_bear_bar = input(true,"display_high_of_lowest_bear_bar", group =  group_bars)
@@ -28,12 +28,12 @@ var bool low_of_highest_bull_mode_activated = false
 var bool high_of_lowest_bear_mode_activated = false
 
 // Define the arrays to store bullish bars' highs and lows
-float[] bullishBarsHighs = array.new_float(na)
-float[] bullishBarsLows = array.new_float(na)
-float[] bearishBarsHighs = array.new_float(na)
-float[] bearishBarsLows = array.new_float(na)
-float[] array_bar_highs = array.new_float(na)
-float[] array_bar_lows = array.new_float(na)
+float[] bullishBarsHighs = array.new<float>()
+float[] bullishBarsLows = array.new<float>()
+float[] bearishBarsHighs = array.new<float>()
+float[] bearishBarsLows = array.new<float>()
+float[] array_bar_highs = array.new<float>()
+float[] array_bar_lows = array.new<float>()
 
 // Method 3
 
@@ -157,11 +157,11 @@ plotshape(series=draw_bearish_signal, location=location.abovebar, color=color.re
 display_hours_highlight = input(false, "Display background colours for specific hours")
 display_bgcolor = (timeframe.isintraday and display_hours_highlight)
 
-t_highlight = time(timeframe.period, "1000-1300,1600-2000,2400-0700:23456", "Europe/London")
+t_highlight = time(timeframe.period, "1000-1300,1600-2000,0000-0700:23456", "Europe/London")
 bgcolor((not na(t_highlight) and display_bgcolor) ? color.new(color.silver, 90) : na, title = "Highlight Quiet Hours")
 
 // Bollinger Bands
-var group_bb = "Bollinger Bands"
+const string group_bb = "Bollinger Bands"
 display_bb = input.bool(true, "Display Bollinger Bands", "BB", group = group_bb)
 [bb_middle, bb_upper, bb_lower] = ta.bb(close, 20, 2)
 plot(display_bb? bb_lower : na, "BB Lower", color = color.new(color.blue, 0), linewidth = 1, style = plot.style_stepline)

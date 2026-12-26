@@ -1,7 +1,7 @@
-//@version=5
+//@version=6
 //Buy and sell depending on K arrow, no pyramiding, keep it simple.
 _maxPyramiding = 0
-strategy('STRG-Kijun', overlay=true, initial_capital = 100000, pyramiding=_maxPyramiding, default_qty_value = 0)
+strategy('STRG-Kijun', overlay=true, initial_capital = 100000, pyramiding=_maxPyramiding, default_qty_value = 0, margin_long = 100, margin_short = 50)
 _year = input.int(2018, minval=1, title='Look back since(yr)')
 chikou_span_filter = input.bool(true, "Chikou span filter")
 kumo_filter = input.bool(false, "Kumo filter")
@@ -74,7 +74,9 @@ if chikou_span_filter and kumo_filter
 exitCondition = _existingArrowDirection == 1 and year >= _year
 __stopLossDis    = _atr * _atrNumStop
 __takeProfitDis  = _atr * _atrNumProfit
-_contract = contract == 0 ? strategy.initial_capital / close: contract //get contract no. based on initial capital if left to 0
+// If contract size is left at 0, size from the smaller of initial capital and current equity, less 2% for a gap
+// before the next open. Sizing from initial capital alone cannot be funded after a loss when margin is 100%
+_contract = contract == 0 ? math.min(strategy.initial_capital, strategy.equity) * 0.98 / close : contract
 
 if longCondition
     strategy.close('S', comment = 'Close S')

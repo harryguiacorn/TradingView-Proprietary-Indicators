@@ -195,12 +195,11 @@ plotshape(enableIchimoku and tkDown, title="TKx dn", style=shape.arrowdown, loca
 // Direction of the last cross (1 bullish, -1 bearish) and signed bars since it began
 var int tkDirection = 0
 var int tkBarCount  = 0
-int prevTkDirection = tkDirection
 if tkUp
     tkDirection := 1
 else if tkDown
     tkDirection := -1
-tkBarCount := tkDirection == prevTkDirection ? tkBarCount + tkDirection : 0
+tkBarCount := tkUp or tkDown ? 0 : tkBarCount + tkDirection
 
 // =============================================================================
 // KIJUN DIRECTION CHANGES (arrows + filtered Chikou)

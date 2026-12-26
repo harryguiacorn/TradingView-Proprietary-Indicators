@@ -1,7 +1,7 @@
 // This source code is subject to the terms of the Mozilla Public License 2.0 at https://mozilla.org/MPL/2.0/
 // © FxCloudTrader
 
-//@version=5
+//@version=6
 indicator("Body Mass Indicator", "BMI", overlay = true)
 enableBodyMass      = input.bool(true, "5.1 Enable Body Mass Indicator")
 enableBodyATRMass   = input.bool(false, "5.2 Enable Body Mass ATR Indicator")
@@ -13,6 +13,7 @@ BodyRange() =>
 
 // Get the highest body range of the past number of bars
 highestBodyRange = ta.highest(BodyRange(), lookbackperiod)
+atr = ta.atr(lookbackperiod)
 
 if highestBodyRange==BodyRange() and enableBodyMass
 	if close > open
@@ -20,7 +21,7 @@ if highestBodyRange==BodyRange() and enableBodyMass
 	else if close < open
 		label.new(bar_index, na, str.tostring(highestBodyRange, format.mintick) + "\n▼", yloc = yloc.abovebar, style = label.style_none, textcolor = color.black, size = size.normal)
 
-if BodyRange()> ta.atr(lookbackperiod) * noOfAtr and enableBodyATRMass
+if BodyRange()> atr * noOfAtr and enableBodyATRMass
 	if close > open
     	label.new(bar_index, na, "▲\n" + str.tostring(BodyRange(), format.mintick), yloc = yloc.belowbar, style = label.style_none, textcolor = color.black, size = size.normal)
 	else if close < open

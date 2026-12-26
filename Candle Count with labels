@@ -1,25 +1,20 @@
-//@version=4
-study('Candle Count with labels', overlay=true)
+//@version=6
+indicator("Candle Count with labels", overlay=true)
 
-bShowAll = input(title="Show all countings", type=input.bool, defval=false)
-lenH = input(title="Look Back Period", type=input.integer, defval=9, minval=1)
-indexCountStart = 0
+bool bShowAll = input.bool(false, "Show all countings")
+int  lenH     = input.int(9, "Look Back Period", minval=1)
 
-labelCandle(src, len) =>
-    posY = nz(src[len])
-    count_green = 0
-    count_red = 0
-    for x = indexCountStart to len - 1
-        isGreen = close[x] > open[x]
-        isRed = close[x] < open[x]
-        if isGreen
-            count_green := count_green + 1
-        if isRed
-            count_red := count_red + 1
-    if count_green > count_red or bShowAll
-        label.new(bar_index[indexCountStart], posY*20, tostring(count_green), style=label.style_labelup, yloc=yloc.belowbar, color=color.lime)
-       
-    if count_green < count_red or bShowAll
-        label.new(bar_index[indexCountStart], posY, tostring(count_red), style=label.style_labeldown, yloc=yloc.abovebar, color=color.red)
-   
-labelCandle(high, lenH)
+// Count the bullish and bearish candles in the lookback, including the current one
+int countGreen = 0
+int countRed   = 0
+for i = 0 to lenH - 1
+    if close[i] > open[i]
+        countGreen += 1
+    if close[i] < open[i]
+        countRed += 1
+
+// yloc places the labels against the bar, so the y value is ignored
+if countGreen > countRed or bShowAll
+    label.new(bar_index, low, str.tostring(countGreen), style=label.style_label_up, yloc=yloc.belowbar, color=color.lime, textcolor=color.black)
+if countGreen < countRed or bShowAll
+    label.new(bar_index, high, str.tostring(countRed), style=label.style_label_down, yloc=yloc.abovebar, color=color.red, textcolor=color.black)

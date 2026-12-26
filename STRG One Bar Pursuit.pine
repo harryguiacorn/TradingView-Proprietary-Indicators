@@ -1,7 +1,7 @@
 // This Pine Script™ code is subject to the terms of the Mozilla Public License 2.0 at https://mozilla.org/MPL/2.0/
 // © FxCloudTrader
 
-//@version=5
+//@version=6
 strategy("STRG One Bar Pursuit", overlay=true, margin_long=100, margin_short=100)
 
 

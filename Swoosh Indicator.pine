@@ -1,11 +1,11 @@
 // This source code is subject to the terms of the Mozilla Public License 2.0 at https://mozilla.org/MPL/2.0/
 // © FxCloudTrader - Harry Gui
 
-//@version=5
+//@version=6
 indicator(title="Swoosh Indicator", overlay=true)
 
 // Inputs
-var grp1 = "Moving Averages"
+const string grp1 = "Moving Averages"
 bool display_ma = input.bool(false, 'Display Moving Averages', group = grp1)
 averageData = input.source(close, title="Average Data Source", group = grp1)
 
@@ -43,8 +43,7 @@ macd_dn = macdLine < signalLine
 bool enable_vortex = input.bool(false, 'Enable Vortex Indicator', inline = "Vortex_1", group = "Vortex")
 // showVortexInput   = input.bool(false, "Display Vortex",   inline = "Vortex1", group = "Vortex")
 period_ = input.int(14, title="Length", minval=2, inline = "Vortex_2", group = "Vortex")
-vi_band_up = input.float(1.05, title="Upper band", inline = "Vortex3", group = "Vortex", step = 0.01)
-vi_band_dn = input.float(0.95, title="Lower band", inline = "Vortex3", group = "Vortex", step = 0.01)
+vi_band_up = input.float(1.05, title="Upper band", group = "Vortex", step = 0.01, tooltip = "The leading Vortex line must be above this level: VI+ for up arrows, VI- for down arrows")
 VMP = math.sum( math.abs( high - low[1]), period_ )
 VMM = math.sum( math.abs( low - high[1]), period_ )
 STR = math.sum( ta.atr(1), period_ )
@@ -53,37 +52,11 @@ VIM = VMM / STR
 // plot(VIP, title="VI +", color=#2962FF)
 // plot(VIM, title="VI -", color=#E91E63)
 VI_up = VIP > VIM and VIP > vi_band_up
-VI_dn = VIP < VIM and VIM < vi_band_dn
-// cond_VI_up = enable_vortex?VI_up:false
-// cond_VI_dn = enable_vortex?VI_dn:false
+VI_dn = VIP < VIM and VIM > vi_band_up
 
-bool cond_VI_up = if enable_vortex and VI_up
-    true
-bool cond_VI_dn = if enable_vortex and VI_dn
-    true
+// The Vortex filter applies to both directions, and only when it is switched on
+cond_arrow_up = sma_stacked_up and macd_up and (not enable_vortex or VI_up)
+cond_arrow_dn = sma_stacked_dn and macd_dn and (not enable_vortex or VI_dn)
 
-cond_arrow_up = if sma_stacked_up and macd_up and enable_vortex and cond_VI_up
-    true
-else if sma_stacked_up and macd_up
-    true
-else 
-    false
-
-plotshape(cond_arrow_up, color = color.green, style=shape.arrowup, location = location.belowbar)
-plotshape(sma_stacked_dn and macd_dn, color = color.red, style=shape.arrowdown, location = location.abovebar)
-
-signal_valid = if sma_stacked_up and macd_up
-    color.new(color.green, 70)
-else if sma_stacked_dn and macd_dn
-    color.new(color.red, 70)
-// else 
-//     color.new(color.gray, 70)
-
-signal_valid_1 = if sma_stacked_up and macd_up and enable_vortex and cond_VI_up
-    color.new(color.green, 70)
-else if sma_stacked_dn and macd_dn and enable_vortex and cond_VI_dn
-    color.new(color.red, 70)
-// else 
-//     color.new(color.gray, 70)
-// bgcolor(signal_valid, title="Crosses Background")
-// bgcolor(signal_valid_1, title="Crosses Background")
+plotshape(cond_arrow_up, title = "Swoosh Up", color = color.green, style=shape.arrowup, location = location.belowbar)
+plotshape(cond_arrow_dn, title = "Swoosh Down", color = color.red, style=shape.arrowdown, location = location.abovebar)

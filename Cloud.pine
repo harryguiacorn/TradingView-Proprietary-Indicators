@@ -1,7 +1,7 @@
 // This Pine Script™ code is subject to the terms of the Mozilla Public License 2.0 at https://mozilla.org/MPL/2.0/
 // © FxCloudTrader
 
-//@version=5
+//@version=6
 indicator('Ichimoku Cloud', 'Cloud', overlay=true)
 //-------------------- parameters --------------------
 atr = ta.atr(14)
@@ -19,22 +19,6 @@ getKijun(__symbol, __len, __timeframe, __offset=0)=>
     __k_request = getMidPoint(__len, __offset)
     k = request.security(__symbol, __timeframe, __k_request)
 
-getTankan(__symbol, __len, __timeframe, __offset=0)=>
-    __k_request = getMidPoint(__len, __offset)
-    k = request.security(__symbol, __timeframe, __k_request)
-
-getSenkou_spanA(__symbol, __timeframe, __conversionLine, __baseLine)=>
-    __k_request = math.avg(__conversionLine, __baseLine)
-    k = request.security(__symbol, __timeframe, __k_request)
-
-getSenkou_spanB(__symbol, __timeframe, __senkou2Periods)=>
-    __k_request = getMidPoint(__senkou2Periods, 0)
-    k = request.security(__symbol, __timeframe, __k_request)
-
-getCloudDirectionMultiTF(__symbol, __timeframe, __offset=0)=>
-    __c_request = getMidPoint(26, __offset)
-    c = request.security(__symbol, __timeframe, __c_request)
-
 setLocationByATR(con_dn, con_up, offset) =>
     float con_dn_loc1 = na
     if con_dn
@@ -44,7 +28,7 @@ setLocationByATR(con_dn, con_up, offset) =>
         con_up_loc1 := low - offset * atr
     [con_dn_loc1, con_up_loc1]
 //---------------- functions ----------------
-var grp1 = "Ichimoku Cloud"
+const string grp1 = "Ichimoku Cloud"
 bool display_ichimoku = input.bool(true, 'Enable Ichimoku Cloud', group = grp1)
 bool display_chikou_span = input.bool(true, 'Enable Chikou Span', group = grp1)// Default is off, as it can be messy if otherwise
 bool display_chikou_span_filter_by_kijun = input.bool(false, 'Enable Chikou Span when Kijun-sen changes direction', group = grp1)
@@ -57,10 +41,11 @@ Kijun = getMidPoint(basePeriodsK, 0)
 senkou2Periods = input.int(52, minval=1, title='Senkou Span 2 Periods', group = grp1)
 _displacement = input.int(26, minval=1, title='Displacement', group = grp1)
 
-conversionLine = getTankan(syminfo.tickerid, conversionPeriods, timeframe.period) //conversionLine = getMidPoint(conversionPeriods, 0)
-baseLine = getKijun(syminfo.tickerid, basePeriodsK, timeframe.period)// baseLine = getMidPoint(basePeriodsK, 0)
-leadLine1 = getSenkou_spanA(syminfo.tickerid, timeframe.period, conversionLine, baseLine) // math.avg(conversionLine, baseLine)
-leadLine2 = getSenkou_spanB(syminfo.tickerid, timeframe.period, senkou2Periods) //getMidPoint(senkou2Periods, 0)
+// Chart-timeframe values are calculated directly, no request.security needed
+conversionLine = getMidPoint(conversionPeriods, 0)
+baseLine = getMidPoint(basePeriodsK, 0)
+leadLine1 = math.avg(conversionLine, baseLine)
+leadLine2 = getMidPoint(senkou2Periods, 0)
 plot(display_ichimoku?conversionLine:na, color=color.new(color.fuchsia, 50), linewidth=4, title='Tenkan-Sen (Conversion Line)', style = plot.style_stepline)
 plot(display_ichimoku?baseLine:na, color=color.new(color.blue, 20), linewidth=4, title='Kijun-Sen (Base Line)', style = plot.style_stepline)
 plot(display_ichimoku?close:na, offset=-_displacement, color=color.new(color.white, 0), title='Chikou Span (Lagging Line)', style=plot.style_circles, linewidth=2, display = display_chikou_span? display.all: display.none)
@@ -97,21 +82,15 @@ plotshape(con_dn_tk, title= "TKx dn", style = shape.arrowdown, location = locati
 
 //Get the current direction of the TKx, 1 is bullish crosses, -1 is bearish crosses
 var con_tk_current = 0
-var con_tf_previous = 0
 if con_up_tk
     con_tk_current := 1
 else if con_dn_tk
     con_tk_current := -1
 // else
 //     0
+// Signed bars since the last cross, restarting on every cross
 var tk_signal_count = 0
-if con_tk_current == con_tf_previous and con_tk_current == 1
-    tk_signal_count += 1
-else if con_tk_current == con_tf_previous and con_tk_current == -1
-    tk_signal_count += -1
-else 
-    tk_signal_count := 0
-con_tf_previous := con_tk_current
+tk_signal_count := con_up_tk or con_dn_tk ? 0 : tk_signal_count + con_tk_current
 // End of Tenkan-sen and Kijun-sen crosses
 
 
@@ -162,7 +141,7 @@ plot(_bChikouSpanSt and _newDirection== -1  and display_ichimoku ?close:na, offs
 //     else
 //         colourNu
 // //--------------------------------- Multi-timeframe (MTF) Kijun ---------------------------------
-var grp2 = "Multi-timeframe (MTF)"
+const string grp2 = "Multi-timeframe (MTF)"
 bool display_mtk = input.bool(false, 'Enable Multi Timeframe Kijun-sen', group = grp2)
 
 bool_tf1 = input.bool(true, "Enable", inline = "tf_1")
@@ -170,38 +149,50 @@ bool_tf2 = input.bool(true, "Enable", inline = "tf_2")
 bool_tf3 = input.bool(true, "Enable", inline = "tf_3")
 bool_tf4 = input.bool(true, "Enable", inline = "tf_4")
 
-float chartTFInMinutes = timeframe.in_seconds() / 60
-display_limit_1440  = display_mtk and timeframe.isintraday and chartTFInMinutes < 1440  and bool_tf1
-display_limit_240   = display_mtk and timeframe.isintraday and chartTFInMinutes < 240   and bool_tf2
-display_limit_60    = display_mtk and timeframe.isintraday and chartTFInMinutes < 60    and bool_tf3
-display_limit_15    = display_mtk and timeframe.isintraday and chartTFInMinutes < 15    and bool_tf4
+// Show a line only on intraday charts lower than the selected timeframe
+isKijunVisible(__enabled, __tf) =>
+    display_mtk and __enabled and timeframe.isintraday and timeframe.in_seconds() < timeframe.in_seconds(__tf)
+
+getTimeframeName(__tf) =>
+    switch __tf
+        "15"  => "15m"
+        "60"  => "1h"
+        "240" => "4h"
+        => __tf
+
+// One label per call, created and moved on the last bar only
+drawKijunLabel(__y, __tf, __visible) =>
+    var label l_k = na
+    if __visible and barstate.islast
+        if na(l_k)
+            l_k := label.new(x = bar_index + 1, y = __y, style = label.style_label_left, color = color.rgb(0, 0, 0, 100), textcolor = color.purple, text = "K-" + getTimeframeName(__tf))
+        label.set_xy(l_k, x = bar_index + 1, y = __y)
+    l_k
 
 tf_1 = input.timeframe(title="Timeframe 1", defval="1D", options=['15', '60', '240', '1D', '1W', '1M'], inline = "tf_1")
+display_k_1 = isKijunVisible(bool_tf1, tf_1)
 k_1 = getKijun(syminfo.tickerid, basePeriodsK, tf_1)
-plot(display_limit_1440 ? k_1 : na, color=color.purple, display = display_mtk? display.all:display.none)
+plot(display_k_1 ? k_1 : na, color=color.purple, display = display_mtk? display.all:display.none)
 
 tf_2 = input.timeframe(title="Timeframe 2", defval="240", options=['15', '60', '240', '1D', '1W', '1M'], inline = "tf_2")
+display_k_2 = isKijunVisible(bool_tf2, tf_2)
 k_2 = getKijun(syminfo.tickerid, basePeriodsK, tf_2)
-plot(display_limit_240 ? k_2 : na, color=color.purple, display = display_mtk? display.all:display.none)
+plot(display_k_2 ? k_2 : na, color=color.purple, display = display_mtk? display.all:display.none)
 
 tf_3 = input.timeframe(title="Timeframe 3", defval="60", options=['15', '60', '240', '1D', '1W', '1M'], inline = "tf_3")
+display_k_3 = isKijunVisible(bool_tf3, tf_3)
 k_3 = getKijun(syminfo.tickerid, basePeriodsK, tf_3)
-plot(display_limit_60 ? k_3 : na, color=color.purple, display = display_mtk? display.all:display.none)
+plot(display_k_3 ? k_3 : na, color=color.purple, display = display_mtk? display.all:display.none)
 
 tf_4 = input.timeframe(title="Timeframe 4", defval="15", options=['15', '60', '240', '1D', '1W', '1M'], inline = "tf_4")
+display_k_4 = isKijunVisible(bool_tf4, tf_4)
 k_4 = getKijun(syminfo.tickerid, basePeriodsK, tf_4)
-plot(display_limit_15 ? k_4 : na, color=color.purple, display = display_mtk? display.all:display.none)
+plot(display_k_4 ? k_4 : na, color=color.purple, display = display_mtk? display.all:display.none)
 
-if display_mtk
-    var l_k_1 = label.new(x = bar_index + 1, y = k_1, style = label.style_label_left, color = color.rgb(0, 0, 0, 100), textcolor = color.purple, text = "K-1D")
-    label.set_xy(display_limit_1440 ? l_k_1 : na, x = bar_index + 1, y = k_1)
-    var l_k_2 = label.new(x = bar_index + 1, y = k_2, style = label.style_label_left, color = color.rgb(0, 0, 0, 100), textcolor = color.purple, text = "K-4h")
-    // label.set_text(l_k_2, str.tostring(_existingArrowDirection) + " K-4h")
-    label.set_xy(display_limit_240 ? l_k_2 : na, x = bar_index + 1, y = k_2)
-    var l_k_3 = label.new(x = bar_index + 1, y = k_3, style = label.style_label_left, color = color.rgb(0, 0, 0, 100), textcolor = color.purple, text = "K-1h")
-    label.set_xy(display_limit_60 ? l_k_3 : na, x = bar_index + 1, y = k_3)
-    var l_k_4 = label.new(x = bar_index + 1, y = k_4, style = label.style_label_left, color = color.rgb(0, 0, 0, 100), textcolor = color.purple, text = "K-15m")
-    label.set_xy(display_limit_15 ? l_k_4 : na, x = bar_index + 1, y = k_4)
+drawKijunLabel(k_1, tf_1, display_k_1)
+drawKijunLabel(k_2, tf_2, display_k_2)
+drawKijunLabel(k_3, tf_3, display_k_3)
+drawKijunLabel(k_4, tf_4, display_k_4)
 
 // ------------------ table --------------------------
 // Calculate ATR in pips
@@ -210,7 +201,7 @@ trValueDaily = request.security(syminfo.tickerid, "1D", trValueCur)
 atrValueCur = math.round_to_mintick(GetCorrectTickValue(atr)) 
 atrValueDaily = request.security(syminfo.tickerid, "1D", atrValueCur)
 
-var string grp_atr = "ATR Panel"
+const string grp_atr = "ATR Panel"
 string  tableYposInput = input.string("top", "ATR Panel position", inline = "11", options = ["top", "middle", "bottom"], group = grp_atr)
 string  tableXposInput = input.string("right", "", inline = "11", options = ["left", "center", "right"], group = grp_atr)
 color   bullColorInput = input.color(color.new(color.green, 30), "Above", inline = "12", group = grp_atr)
@@ -337,7 +328,7 @@ if barstate.islast
 
 
 // -------------------------------- Parabolic SAR --------------------------------
-var grp_parsar = "Parabolic SAR"
+const string grp_parsar = "Parabolic SAR"
 bool display_parsar = input.bool(false, 'Enable Parabolic SAR', group = grp_parsar)
 
 start = input(0.02)
