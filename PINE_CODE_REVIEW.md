@@ -6,7 +6,7 @@ Reviewed 2026-12-25 at commit `c4902df`: all 20 `.pine` files plus the 3 extensi
 
 **Priority.** P1 = wrong result, or a setting that does nothing. P2 = misleading, fragile or slow. P3 = cleanup.
 
-**Status.** Findings 1-11, 13 and 14 have since been edited in the scripts and still need testing on TradingView. All 12 edited scripts ran in PineTS 0.13.2 on synthetic data. The `2400` session text in MACD-V and Flip Flop is now `0000`. The three v4 scripts have since been converted to v6, and match their earlier output in PineTS. The multi-timeframe option in `FlipFlop_IchimokuCloud` fails there, in unchanged code. Line numbers below refer to the reviewed commit.
+**Status.** Findings 1-11, 13 and 14 have since been edited in the scripts and still need testing on TradingView. All 12 edited scripts ran in PineTS 0.13.2 on synthetic data. The `2400` session text in MACD-V and Flip Flop is now `0000`. All scripts have since been converted to v6 and match their earlier output in PineTS, which does not enforce every v6 rule. The multi-timeframe option in `FlipFlop_IchimokuCloud` fails there, in unchanged code. Line numbers below refer to the reviewed commit.
 
 ## 1. Summary
 
@@ -212,7 +212,7 @@ Visibility limits (1440/240/60/15) and labels ("K-1D", "K-4h"...) are hard-coded
 - P3: `_arrowHOLP` and `_arrowLOHP` are never used.
 
 **STRG-KijunArrow (all three)**
-- P2, since fixed: automatic order size used the full starting capital, so with 100% margin no trade could be funded once equity fell below it. It now uses 98% of the smaller of starting capital and equity. When moving to v6, set `margin_short=50`, because the v6 default of 100 can still margin-call shorts.
+- P2, since fixed: automatic order size used the full starting capital, so with 100% margin no trade could be funded once equity fell below it. It now uses 98% of the smaller of starting capital and equity. The v6 versions set `margin_long=100, margin_short=50`, because the v6 short default of 100 can still margin-call shorts.
 - P2: `"#.00)"` puts a stray `)` in alert messages and cuts forex prices to two decimals. Use `str.tostring(close, format.mintick)`.
 - P3: the four filter branches reduce to one line per side:
   `longCondition = longConditionK and (not chikou_span_filter or chikou_span_long) and (not kumo_filter or kumo_long)`

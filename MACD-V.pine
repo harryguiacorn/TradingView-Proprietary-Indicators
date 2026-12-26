@@ -2,7 +2,7 @@
 // @ Paper by Alex Spiroglou
 // © Coded by Harry Gui
 
-//@version=5
+//@version=6
 indicator("MACD-V", overlay=false)
 
 // Input parameters

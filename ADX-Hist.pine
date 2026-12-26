@@ -1,4 +1,4 @@
-//@version=5
+//@version=6
 indicator('ADX', shorttitle='ADX', format=format.price, precision=2, timeframe='')
 adxlen = input(14, title='ADX Smoothing')
 dilen = input(14, title='DI Length')

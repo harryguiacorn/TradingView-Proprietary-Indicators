@@ -1,7 +1,7 @@
 // This source code is subject to the terms of the Mozilla Public License 2.0 at https://mozilla.org/MPL/2.0/
 // © FxCloudTrader
 
-//@version=5
+//@version=6
 indicator(title="Candlestick Patterns", shorttitle="Candlestick", overlay=true, precision = 0)
 
 atr = ta.atr(14)
@@ -66,14 +66,14 @@ if display_body_to_range_label and (engulfing_cond_dn or engulfing_cond_up)
     label.new(bar_index, engulfing_cond_dn?high:low, 
                  str.tostring(math.ceil(getRange(open, close)/getRange(high, low) * 100)) + "%", 
                  yloc = engulfing_cond_dn?yloc.abovebar:yloc.belowbar, 
-                 style = engulfing_cond_dn?label.style_label_down:label.style_label_up)
+                 style = engulfing_cond_dn?label.style_label_down:label.style_label_up, textcolor = color.black)
 
 // Display engulfing body in points
 if display_body_range_label and (engulfing_cond_dn or engulfing_cond_up)
     label.new(bar_index, engulfing_cond_dn?high:low, 
                  "body:" + str.tostring(getRange(open, close)) + "\natr:" + str.tostring(atr, format.mintick), 
                  yloc = engulfing_cond_dn?yloc.abovebar:yloc.belowbar, 
-                 style = engulfing_cond_dn?label.style_label_down:label.style_label_up)
+                 style = engulfing_cond_dn?label.style_label_down:label.style_label_up, textcolor = color.black)
 
 [con_engulfing_dn_loc, con_engulfing_up_loc] = setLocationByATR(con_dn, con_up, offset_atr_engulfing)
 
@@ -223,8 +223,9 @@ highestBodyRange = ta.highest(BodyRange(), lookbackperiod)
 // 		label.new(bar_index, na, str.tostring(GetBodyRangeFormatted(highestBodyRange)), yloc = yloc.abovebar, style = label.style_none, textcolor = color.new(color.black, 20), size = size.normal) // + "\n▼"
 
 // Signal candles with body mass bigger than 1 ATR
-bmass_cond_up = BodyRange()> ta.atr(lookbackperiod) * noOfAtr and enableBodyATRMass and close > open
-bmass_cond_dn = BodyRange()> ta.atr(lookbackperiod) * noOfAtr and enableBodyATRMass and close < open
+atr_bodymass = ta.atr(lookbackperiod)
+bmass_cond_up = BodyRange()> atr_bodymass * noOfAtr and enableBodyATRMass and close > open
+bmass_cond_dn = BodyRange()> atr_bodymass * noOfAtr and enableBodyATRMass and close < open
 [con_bmass_loc1, con_bmass_loc2] = setLocationByATR(bmass_cond_dn, bmass_cond_up, offset_atr_bodymass)
 if bmass_cond_up
     label.new(bar_index, con_bmass_loc2, "▲\n" + str.tostring(GetBodyRangeFormatted(BodyRange()), GetFormat()), style = label.style_none, textcolor = color.new(color.black, 50), size = size.normal)

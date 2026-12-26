@@ -1,6 +1,6 @@
 // This source code is subject to the terms of the Mozilla Public License 2.0 at https://mozilla.org/MPL/2.0/
 // © FxCloudTrader
-//@version=5
+//@version=6
 indicator(title="Wick Power Shift")
 
 length_wicks = input.int(10, "Length of wicks", 1, step = 1)

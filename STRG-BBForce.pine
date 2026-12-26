@@ -1,7 +1,7 @@
 // This source code is subject to the terms of the Mozilla Public License 2.0 at https://mozilla.org/MPL/2.0/
 // © LutherCoat
 
-//@version=5
+//@version=6
 strategy("STRG-BBForce", initial_capital = 10000, overlay=true, margin_long=100, margin_short=50) // at 100, a full-size short is margin-called after a ~1% rise
 //--------------- Built in BB Modified ---------------
 length = input.int(26, minval=1)
@@ -15,11 +15,9 @@ offset = input.int(0, "Offset", minval = -500, maxval = 500)
 // fill(p1, p2, title = "Background", color=color.rgb(33, 150, 243, 95))
 //--------------- Built in BB Modified ---------------
 var existingCondition = 0
-condition1 = if upper[0] < upper[1] and lower[0] < lower[1] and basis[0] < basis[1]
-    -1
-condition2 = if upper[0] > upper[1] and lower[0] > lower[1] and basis[0] > basis[1]
-    1
-conditionFull = condition1?-1:condition2?1:na
+condition1 = upper[0] < upper[1] and lower[0] < lower[1] and basis[0] < basis[1]
+condition2 = upper[0] > upper[1] and lower[0] > lower[1] and basis[0] > basis[1]
+int conditionFull = condition1?-1:condition2?1:na
 
 conditionMini = 0
 if conditionFull != existingCondition

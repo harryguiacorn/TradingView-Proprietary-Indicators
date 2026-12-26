@@ -24,6 +24,6 @@ plotshape(not bDisplayHist and isGreenShift, "Commitment+", style=shape.triangle
 plotshape(not bDisplayHist and isRedShift, "Commitment-", style=shape.triangledown, location=location.bottom, color=color.purple, size=size.small)
 
 if isGreenShift and bDisplayVolumeLabels
-    label.new(bar_index, low, str.tostring(sumBodyVolumePercentagePoint), style=label.style_label_up, yloc=yloc.belowbar, color=color.orange)
+    label.new(bar_index, low, str.tostring(sumBodyVolumePercentagePoint), style=label.style_label_up, yloc=yloc.belowbar, color=color.orange, textcolor=color.black)
 if isRedShift and bDisplayVolumeLabels
-    label.new(bar_index, high, str.tostring(sumBodyVolumePercentagePoint), style=label.style_label_down, yloc=yloc.abovebar, color=color.silver)
+    label.new(bar_index, high, str.tostring(sumBodyVolumePercentagePoint), style=label.style_label_down, yloc=yloc.abovebar, color=color.silver, textcolor=color.black)

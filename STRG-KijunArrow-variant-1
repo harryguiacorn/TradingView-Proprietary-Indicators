@@ -1,7 +1,7 @@
-//@version=5
+//@version=6
 //Buy and sell depending on K arrow, no pyramiding, keep it simple.
 _maxPyramiding = 0
-strategy('STRG-Kijun', overlay=true, initial_capital = 10000, pyramiding=_maxPyramiding, default_qty_value = 0)
+strategy('STRG-Kijun', overlay=true, initial_capital = 10000, pyramiding=_maxPyramiding, default_qty_value = 0, margin_long = 100, margin_short = 50)
 _year = input.int(2010, minval=1, title='Look back since(yr)')
 chikou_span_filter = input.bool(true, "Chikou span filter")
 kumo_filter = input.bool(false, "Kumo filter")

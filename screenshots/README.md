@@ -24,6 +24,14 @@ Taken 2026-12-25 with PineTS 0.13.2 and the Vela chart library. Prices are made 
 
 ![STRG-KijunArrow-variant-2, default settings](STRG-KijunArrow-variant-2.png)
 
+### STRG-KijunArrow.pine, default settings
+
+![STRG-KijunArrow.pine](STRG-KijunArrow.png)
+
+### STRG One Bar Pursuit.pine, default settings
+
+![STRG One Bar Pursuit.pine](STRG-OneBarPursuit.png)
+
 ## Indicators
 
 ### CandlestickEngulfing.pine, default settings
@@ -77,3 +85,35 @@ Taken 2026-12-25 with PineTS 0.13.2 and the Vela chart library. Prices are made 
 ### Candle Count with labels, default settings
 
 ![Candle Count with labels, default settings](CandleCount.png)
+
+### ADX-Hist.pine, default settings
+
+![ADX-Hist.pine](ADX-Hist.png)
+
+### BBForce.pine, default settings
+
+![BBForce.pine](BBForce.png)
+
+### BodyMassIndicator.pine, default settings
+
+![BodyMassIndicator.pine](BodyMassIndicator.png)
+
+### CandlestickInsideBar.pine, default settings
+
+![CandlestickInsideBar.pine](CandlestickInsideBar.png)
+
+### CandlestickKicker.pine, default settings, prices with gaps
+
+![CandlestickKicker.pine](CandlestickKicker.png)
+
+### CandlestickPatterns-HOLP-LOHP.pine, default settings
+
+![CandlestickPatterns-HOLP-LOHP.pine](CandlestickPatterns-HOLP-LOHP.png)
+
+### Flip Flop.pine, default settings
+
+![Flip Flop.pine](FlipFlop.png)
+
+### WickPowerShift.pine, default settings
+
+![WickPowerShift.pine](WickPowerShift.png)

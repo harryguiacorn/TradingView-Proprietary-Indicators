@@ -30,17 +30,17 @@ for i = 0 to lenLookBack - 1
     sumBodyVolumePercentage += nz(rangeCandleBody / rangeCandleWhole * volume[i])
 
 if countGreen > countRed and bDisplayPowerLabels
-    label.new(bar_index, low, str.tostring(countGreen), style=label.style_label_up, yloc=yloc.belowbar, color=color.lime)
+    label.new(bar_index, low, str.tostring(countGreen), style=label.style_label_up, yloc=yloc.belowbar, color=color.lime, textcolor=color.black)
 if countGreen < countRed and bDisplayPowerLabels
-    label.new(bar_index, high, str.tostring(countRed), style=label.style_label_down, yloc=yloc.abovebar, color=color.red)
+    label.new(bar_index, high, str.tostring(countRed), style=label.style_label_down, yloc=yloc.abovebar, color=color.red, textcolor=color.black)
 if sumBodyPercentage > 0 and bDisplayEnergyLabels
-    label.new(bar_index, low, str.tostring(sumBodyPercentage), style=label.style_label_up, yloc=yloc.belowbar, color=color.orange)
+    label.new(bar_index, low, str.tostring(sumBodyPercentage), style=label.style_label_up, yloc=yloc.belowbar, color=color.orange, textcolor=color.black)
 if sumBodyPercentage < 0 and bDisplayEnergyLabels
-    label.new(bar_index, high, str.tostring(sumBodyPercentage), style=label.style_label_down, yloc=yloc.abovebar, color=color.silver)
+    label.new(bar_index, high, str.tostring(sumBodyPercentage), style=label.style_label_down, yloc=yloc.abovebar, color=color.silver, textcolor=color.black)
 if sumBodyVolumePercentage > 0 and bDisplayVolumeLabels
-    label.new(bar_index, low, str.tostring(sumBodyVolumePercentage), style=label.style_label_up, yloc=yloc.belowbar, color=color.orange)
+    label.new(bar_index, low, str.tostring(sumBodyVolumePercentage), style=label.style_label_up, yloc=yloc.belowbar, color=color.orange, textcolor=color.black)
 if sumBodyVolumePercentage < 0 and bDisplayVolumeLabels
-    label.new(bar_index, high, str.tostring(sumBodyVolumePercentage), style=label.style_label_down, yloc=yloc.abovebar, color=color.silver)
+    label.new(bar_index, high, str.tostring(sumBodyVolumePercentage), style=label.style_label_down, yloc=yloc.abovebar, color=color.silver, textcolor=color.black)
 
 plot(countGreen > countRed ? 3 : na, "Quantity+", color=color.orange, linewidth=iSizeCircles, style=plot.style_circles)
 plot(countGreen < countRed ? 3 : na, "Quantity-", color=color.purple, linewidth=iSizeCircles, style=plot.style_circles)

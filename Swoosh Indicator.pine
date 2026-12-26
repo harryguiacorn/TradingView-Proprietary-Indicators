@@ -1,11 +1,11 @@
 // This source code is subject to the terms of the Mozilla Public License 2.0 at https://mozilla.org/MPL/2.0/
 // © FxCloudTrader - Harry Gui
 
-//@version=5
+//@version=6
 indicator(title="Swoosh Indicator", overlay=true)
 
 // Inputs
-var grp1 = "Moving Averages"
+const string grp1 = "Moving Averages"
 bool display_ma = input.bool(false, 'Display Moving Averages', group = grp1)
 averageData = input.source(close, title="Average Data Source", group = grp1)
 

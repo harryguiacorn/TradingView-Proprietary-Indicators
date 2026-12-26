@@ -15,6 +15,6 @@ for i = 0 to lenH - 1
 
 // yloc places the labels against the bar, so the y value is ignored
 if countGreen > countRed or bShowAll
-    label.new(bar_index, low, str.tostring(countGreen), style=label.style_label_up, yloc=yloc.belowbar, color=color.lime)
+    label.new(bar_index, low, str.tostring(countGreen), style=label.style_label_up, yloc=yloc.belowbar, color=color.lime, textcolor=color.black)
 if countGreen < countRed or bShowAll
-    label.new(bar_index, high, str.tostring(countRed), style=label.style_label_down, yloc=yloc.abovebar, color=color.red)
+    label.new(bar_index, high, str.tostring(countRed), style=label.style_label_down, yloc=yloc.abovebar, color=color.red, textcolor=color.black)

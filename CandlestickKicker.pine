@@ -1,7 +1,7 @@
 // This source code is subject to the terms of the Mozilla Public License 2.0 at https://mozilla.org/MPL/2.0/
 // © FxCloudTrader
 
-//@version=5
+//@version=6
 indicator("Candlestick - Kicker Pattern", shorttitle = 'Kicker', overlay = true)
 
 bool enableKicker = input.bool(true, 'Enable Candlestick Kicker Pattern')

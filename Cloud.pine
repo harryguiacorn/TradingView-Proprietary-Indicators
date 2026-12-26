@@ -1,7 +1,7 @@
 // This Pine Script™ code is subject to the terms of the Mozilla Public License 2.0 at https://mozilla.org/MPL/2.0/
 // © FxCloudTrader
 
-//@version=5
+//@version=6
 indicator('Ichimoku Cloud', 'Cloud', overlay=true)
 //-------------------- parameters --------------------
 atr = ta.atr(14)
@@ -19,22 +19,6 @@ getKijun(__symbol, __len, __timeframe, __offset=0)=>
     __k_request = getMidPoint(__len, __offset)
     k = request.security(__symbol, __timeframe, __k_request)
 
-getTankan(__symbol, __len, __timeframe, __offset=0)=>
-    __k_request = getMidPoint(__len, __offset)
-    k = request.security(__symbol, __timeframe, __k_request)
-
-getSenkou_spanA(__symbol, __timeframe, __conversionLine, __baseLine)=>
-    __k_request = math.avg(__conversionLine, __baseLine)
-    k = request.security(__symbol, __timeframe, __k_request)
-
-getSenkou_spanB(__symbol, __timeframe, __senkou2Periods)=>
-    __k_request = getMidPoint(__senkou2Periods, 0)
-    k = request.security(__symbol, __timeframe, __k_request)
-
-getCloudDirectionMultiTF(__symbol, __timeframe, __offset=0)=>
-    __c_request = getMidPoint(26, __offset)
-    c = request.security(__symbol, __timeframe, __c_request)
-
 setLocationByATR(con_dn, con_up, offset) =>
     float con_dn_loc1 = na
     if con_dn
@@ -44,7 +28,7 @@ setLocationByATR(con_dn, con_up, offset) =>
         con_up_loc1 := low - offset * atr
     [con_dn_loc1, con_up_loc1]
 //---------------- functions ----------------
-var grp1 = "Ichimoku Cloud"
+const string grp1 = "Ichimoku Cloud"
 bool display_ichimoku = input.bool(true, 'Enable Ichimoku Cloud', group = grp1)
 bool display_chikou_span = input.bool(true, 'Enable Chikou Span', group = grp1)// Default is off, as it can be messy if otherwise
 bool display_chikou_span_filter_by_kijun = input.bool(false, 'Enable Chikou Span when Kijun-sen changes direction', group = grp1)
@@ -57,10 +41,11 @@ Kijun = getMidPoint(basePeriodsK, 0)
 senkou2Periods = input.int(52, minval=1, title='Senkou Span 2 Periods', group = grp1)
 _displacement = input.int(26, minval=1, title='Displacement', group = grp1)
 
-conversionLine = getTankan(syminfo.tickerid, conversionPeriods, timeframe.period) //conversionLine = getMidPoint(conversionPeriods, 0)
-baseLine = getKijun(syminfo.tickerid, basePeriodsK, timeframe.period)// baseLine = getMidPoint(basePeriodsK, 0)
-leadLine1 = getSenkou_spanA(syminfo.tickerid, timeframe.period, conversionLine, baseLine) // math.avg(conversionLine, baseLine)
-leadLine2 = getSenkou_spanB(syminfo.tickerid, timeframe.period, senkou2Periods) //getMidPoint(senkou2Periods, 0)
+// Chart-timeframe values are calculated directly, no request.security needed
+conversionLine = getMidPoint(conversionPeriods, 0)
+baseLine = getMidPoint(basePeriodsK, 0)
+leadLine1 = math.avg(conversionLine, baseLine)
+leadLine2 = getMidPoint(senkou2Periods, 0)
 plot(display_ichimoku?conversionLine:na, color=color.new(color.fuchsia, 50), linewidth=4, title='Tenkan-Sen (Conversion Line)', style = plot.style_stepline)
 plot(display_ichimoku?baseLine:na, color=color.new(color.blue, 20), linewidth=4, title='Kijun-Sen (Base Line)', style = plot.style_stepline)
 plot(display_ichimoku?close:na, offset=-_displacement, color=color.new(color.white, 0), title='Chikou Span (Lagging Line)', style=plot.style_circles, linewidth=2, display = display_chikou_span? display.all: display.none)
@@ -156,7 +141,7 @@ plot(_bChikouSpanSt and _newDirection== -1  and display_ichimoku ?close:na, offs
 //     else
 //         colourNu
 // //--------------------------------- Multi-timeframe (MTF) Kijun ---------------------------------
-var grp2 = "Multi-timeframe (MTF)"
+const string grp2 = "Multi-timeframe (MTF)"
 bool display_mtk = input.bool(false, 'Enable Multi Timeframe Kijun-sen', group = grp2)
 
 bool_tf1 = input.bool(true, "Enable", inline = "tf_1")
@@ -216,7 +201,7 @@ trValueDaily = request.security(syminfo.tickerid, "1D", trValueCur)
 atrValueCur = math.round_to_mintick(GetCorrectTickValue(atr)) 
 atrValueDaily = request.security(syminfo.tickerid, "1D", atrValueCur)
 
-var string grp_atr = "ATR Panel"
+const string grp_atr = "ATR Panel"
 string  tableYposInput = input.string("top", "ATR Panel position", inline = "11", options = ["top", "middle", "bottom"], group = grp_atr)
 string  tableXposInput = input.string("right", "", inline = "11", options = ["left", "center", "right"], group = grp_atr)
 color   bullColorInput = input.color(color.new(color.green, 30), "Above", inline = "12", group = grp_atr)
@@ -343,7 +328,7 @@ if barstate.islast
 
 
 // -------------------------------- Parabolic SAR --------------------------------
-var grp_parsar = "Parabolic SAR"
+const string grp_parsar = "Parabolic SAR"
 bool display_parsar = input.bool(false, 'Enable Parabolic SAR', group = grp_parsar)
 
 start = input(0.02)

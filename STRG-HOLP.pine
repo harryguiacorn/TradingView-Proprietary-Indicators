@@ -1,4 +1,4 @@
-//@version=5
+//@version=6
 _maxPyramiding = 5
 // Equity is split evenly across the pyramided entries, so a full stack uses about 100% of equity.
 // margin_short is 50 because at 100 a full-size short is margin-called as soon as price rises
@@ -33,7 +33,7 @@ if close[0] > high[lastLoBar]
         _boolNewLow := 0
         longCondition := 1
         longCondition
-if longCondition and year >= _year and _bLongAllowed
+if longCondition == 1 and year >= _year and _bLongAllowed
     __stopLoss := _sessionLow
     __takeProfit := close + (close - __stopLoss) * _rewardToRisk  //close + _atr * _atrNumProfit
     // A unique ID per entry keeps each trade's own stop and target
@@ -56,7 +56,7 @@ if close[0] < low[lastHiBar]
         _boolNewHigh := 0
         shortCondition := 1
         shortCondition
-if shortCondition and year >= _year and _bShortAllowed
+if shortCondition == 1 and year >= _year and _bShortAllowed
     __stopLoss := _sessionHigh
     __takeProfit := close - (__stopLoss - close) * _rewardToRisk  //close - _atr * _atrNumProfit
     _idShort = 'S' + str.tostring(bar_index)
