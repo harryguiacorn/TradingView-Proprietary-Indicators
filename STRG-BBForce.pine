@@ -2,7 +2,7 @@
 // © LutherCoat
 
 //@version=5
-strategy("STRG-BBForce", initial_capital = 10000, overlay=true, margin_long=0, margin_short=0)
+strategy("STRG-BBForce", initial_capital = 10000, overlay=true, margin_long=100, margin_short=50) // at 100, a full-size short is margin-called after a ~1% rise
 //--------------- Built in BB Modified ---------------
 length = input.int(26, minval=1)
 src = input(close, title="Source")
@@ -39,21 +39,21 @@ p2 = plot(lower, "Lower", color=color.new(color.blue, 0), offset = offset, style
 
 plotarrow(conditionFull, 'Force Full', colorup=color.new(color.fuchsia, 0), colordown=color.new(color.fuchsia, 0), maxheight = 15,display = display.none)
 plotarrow(conditionMini, 'Force Mini', colorup=color.new(color.yellow, 0), colordown=color.new(color.yellow, 0), maxheight = 15)
-contracts = strategy.initial_capital / close // strategy.equity / close
+// With 100% margin an order larger than the available equity cannot be funded, so size from the
+// smaller of initial capital and equity, less 2% for a gap between this close and the next open
+contracts = math.min(strategy.initial_capital, strategy.equity) * 0.98 / close
 longCondition = conditionMini==1?true:false
 fromDate = input.int(2018, 'Look back since')
 partialProfitPerc = input.int(50,'Partial Profit %')
 if (longCondition and year >= fromDate)
-    strategy.close_all("CLOSE ALL")
     strategy.entry("L", strategy.long,qty = contracts)
-strategy.exit("PARTIAL%", "L", qty_percent = partialProfitPerc, limit = upper, stop = lower)
-strategy.exit("Stop L","L", qty = math.abs(strategy.position_size), stop = lower) // position size can be negative and positive, it needs to be positive in this case
+strategy.exit("PARTIAL% L", "L", qty_percent = partialProfitPerc, limit = upper, stop = lower)
+strategy.exit("Stop L", "L", stop = lower) // no qty: covers whatever the partial exit has not reserved
 
 shortCondition = conditionMini==-1?true:false
 if (shortCondition and year >= fromDate)
-    strategy.close_all("CLOSE ALL")
     strategy.entry("S", strategy.short,qty = contracts)
-strategy.exit("PARTIAL%", "S", qty_percent = partialProfitPerc, limit = lower, stop = upper)
-strategy.exit("Stop S","S", qty = math.abs(strategy.position_size), stop = upper)
+strategy.exit("PARTIAL% S", "S", qty_percent = partialProfitPerc, limit = lower, stop = upper)
+strategy.exit("Stop S", "S", stop = upper)
 
 // plotchar(strategy.position_size, char='❄') //allows for checking position size in data window

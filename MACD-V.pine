@@ -16,10 +16,10 @@ oversold = input(-40, title="Oversold")
 // Calculate ATR
 atr = ta.atr(atrLength)
 
-[macdLine, signalLine, histLine] = ta.macd(close, fastLength, slowLength, signalLength)
-// plot(macdLine/atr, color=color.blue)
-// plot(signalLine/atr, color=color.orange)
-macdv = histLine/atr*100
+// MACD-V = (fast EMA - slow EMA) / ATR * 100. The histogram is MACD-V minus its own signal line.
+macdvLine = (ta.ema(close, fastLength) - ta.ema(close, slowLength)) / atr * 100
+macdvSignal = ta.ema(macdvLine, signalLength)
+macdv = macdvLine - macdvSignal
 plot(macdv, title = "Histogram", style = plot.style_columns, color = (macdv >= 0 ? (macdv[1] < macdv ? #26A69A : #B2DFDB) : (macdv[1] < macdv ? #FFCDD2 : #FF5252)))
 
 hline(0, title = "0.0")
@@ -31,5 +31,5 @@ plotshape(macdv > overbought ? macdv * 1.1 : na, "MACD-V Overbought", shape.circ
 
 // Highlight chart background between specific hours
 display_hours_highlight = input(false, "Display background colours for specific hours")
-t1 = time(timeframe.period, "1000-1300,1600-2000,2400-0700:23456", "Europe/London")
+t1 = time(timeframe.period, "1000-1300,1600-2000,0000-0700:23456", "Europe/London")
 bgcolor(not na(t1) ? color.new(color.silver, 90) : na, display = display_hours_highlight? display.all: display.none)

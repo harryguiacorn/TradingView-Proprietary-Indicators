@@ -63,53 +63,37 @@ cond_go_shortK  = _direction == -1  and year >= _year
 bearBar = close < open
 bullBar = close > open
 
-cond_go_long  = kumo_long
-cond_go_short = kumo_short
-cond_cover_long = kumo_long and bearBar
-cond_cover_short = kumo_short and bullBar
-
-if chikou_span_filter and kumo_filter == false
-    cond_go_long   := year >= _year and chikou_span_long 
-    cond_go_short  := year >= _year and chikou_span_short 
-if kumo_filter and chikou_span_filter == false
-    cond_go_long        := bearBar and year >= _year and kumo_long  
-    cond_cover_long     := bearBar and year >= _year and kumo_long  
-
-    cond_go_short       := bullBar and year >= _year and kumo_short  
-    cond_cover_short    := bullBar and year >= _year and kumo_short  
-if chikou_span_filter and kumo_filter
-    cond_go_long   := year >= _year and chikou_span_long  and kumo_long
-    cond_go_short  := year >= _year and chikou_span_short and kumo_short
+// Each filter applies only when it is switched on. With both off, trade the Kijun direction change.
+// With the Kumo filter alone, wait for a pullback bar: bearish above the cloud, bullish below it.
+no_filter       = not chikou_span_filter and not kumo_filter
+kumo_only       = kumo_filter and not chikou_span_filter
+cond_go_long    = year >= _year and (not no_filter or longConditionK) and (not chikou_span_filter or chikou_span_long) and (not kumo_filter or kumo_long) and (not kumo_only or bearBar)
+cond_go_short   = year >= _year and (not no_filter or cond_go_shortK) and (not chikou_span_filter or chikou_span_short) and (not kumo_filter or kumo_short) and (not kumo_only or bullBar)
 
 exitCondition = _existingArrowDirection == 1 and year >= _year
 __stopLossDis    = _atr * _atrNumStop
 __takeProfitDis  = _atr * _atrNumProfit
 _contract = contract == 0 ? strategy.initial_capital / close: contract //get contract no. based on initial capital if left to 0
 
-if cond_go_long
-    strategy.close('New Short', comment = 'Close Short')
-    strategy.entry('New Long', strategy.long, _contract)
-    // strategy.exit("Initial Stop", "L", stop = Kijun)
+LONG_ID  = 'New Long'
+SHORT_ID = 'New Short'
+
+// Enter only when not already in that direction. strategy.entry reverses an opposite position.
+enter_long  = cond_go_long and strategy.position_size <= 0
+enter_short = cond_go_short and strategy.position_size >= 0
+
+if enter_long
+    strategy.entry(LONG_ID, strategy.long, _contract)
     alert("Go long at " + str.tostring(close, "#.00)"))
-    if(predefinedRR)
-        strategy.exit("Exit L", "L", stop = close - __stopLossDis, limit = close + __takeProfitDis, comment_loss = 'StopLoss', comment_profit = 'Profit')
-if cond_cover_long
-    strategy.close('New Long', comment = 'Cover Long')
-    strategy.entry('New Long', strategy.long, _contract)
-if cond_go_short
-    strategy.close('New Long', comment = 'Close Long')
-    strategy.entry('New Short', strategy.short, _contract)
-    // strategy.exit("Initial Stop", "S", stop = Kijun)
-    // alert("Go short at " + str.tostring(close, "#.00)"))
-    // if(predefinedRR)
-    //     strategy.exit("Exit S", "S", stop = close + __stopLossDis, limit = close - __takeProfitDis, comment_loss = 'StopLoss', comment_profit = 'Profit')
-if cond_cover_short
-    strategy.close('New Short', comment = 'Cover Short')
-    strategy.entry('New Short', strategy.short, _contract)
-    // strategy.entry('New Short', strategy.short, _contract)
+    if predefinedRR
+        strategy.exit("Exit Long", LONG_ID, stop = close - __stopLossDis, limit = close + __takeProfitDis, comment_loss = 'StopLoss', comment_profit = 'Profit')
+if enter_short
+    strategy.entry(SHORT_ID, strategy.short, _contract)
+    if predefinedRR
+        strategy.exit("Exit Short", SHORT_ID, stop = close + __stopLossDis, limit = close - __takeProfitDis, comment_loss = 'StopLoss', comment_profit = 'Profit')
 
-if(predefinedRR == false and strategy.position_size>0 and cond_go_shortK) //exit long position once K turns south
-    strategy.close('L', comment = 'Stoploss L')
-if(predefinedRR == false and strategy.position_size<0 and longConditionK) //exit short position once K turns north
-    strategy.close('S', comment = 'Stoploss S')
-
+// Without predefined R/R, exit once the Kijun turns, unless this bar already reverses the position
+if not predefinedRR and strategy.position_size > 0 and cond_go_shortK and not enter_short
+    strategy.close(LONG_ID, comment = 'Stoploss L')
+if not predefinedRR and strategy.position_size < 0 and longConditionK and not enter_long
+    strategy.close(SHORT_ID, comment = 'Stoploss S')

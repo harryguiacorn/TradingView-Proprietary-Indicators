@@ -15,7 +15,7 @@ bDisplayHist = input(title="Toggle Hist/Arrow", type=input.bool, defval=false)
 //study('Energy Shift', overlay=true)
 indexCountStartEnergyShift = 0
 
-float sumBodyPercentage = 0, float sumBodyVolumePercentage = 0, float sumBodyVolumePercentagePoint = 0
+float sumBodyVolumePercentage = 0, float sumBodyVolumePercentagePoint = 0
 float rangeCandleBody = 0
 float bodyPercentage = 0, float bodyVolumePercentage = 0, float bodyVolumePercentagePoint = 0
 
@@ -23,8 +23,7 @@ for x = indexCountStartEnergyShift to lenLookBack - 1
     rangeCandleBody     = close[x]  - open[x]
     rangeCandleWhole    = high[x]   - low[x]
     bodyPercentage      = nz(rangeCandleBody / rangeCandleWhole * 100)
-    sumBodyPercentage   := sumBodyPercentage + bodyPercentage
-    bodyVolumePercentagePoint       = sumBodyPercentage * volume[x] * abs(rangeCandleBody)
+    bodyVolumePercentagePoint       = bodyPercentage * volume[x] * abs(rangeCandleBody)
     sumBodyVolumePercentagePoint    := sumBodyVolumePercentagePoint + bodyVolumePercentagePoint
 series_green_shift    = sumBodyVolumePercentagePoint > 0
 series_red_shift      = sumBodyVolumePercentagePoint < 0

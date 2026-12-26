@@ -49,14 +49,9 @@ engulfing_cond_dn = open >= math.max(close[1],open[1])  and
                      open > close and 
                      getRange(open[1], close[1])/getRange(high[1], low[1]) * 100> min_body_to_range_pct_lt and
                      getRange(open, close)/getRange(high, low) * 100> min_body_to_range_pct_rt
-con_dn = engulfing_cond_dn
-if filter_by_atr and engulfing_cond_dn
-    con_dn := getRange(open, close)>atr?true:false
-engulfing_bar_close_below_prev_max = close < low[1]
-if setting_engulfing_bar_close_beyond_prev_max and engulfing_cond_dn
-    con_dn := engulfing_bar_close_below_prev_max ? true:false
-if setting_engulfing_bar_close_beyond_prev_max and engulfing_cond_dn and filter_by_atr
-    con_dn := engulfing_bar_close_below_prev_max ? true:false
+// Each optional filter must pass when it is switched on
+engulfing_body_ok = not filter_by_atr or getRange(open, close) > atr
+con_dn = engulfing_cond_dn and engulfing_body_ok and (not setting_engulfing_bar_close_beyond_prev_max or close < low[1])
 
 engulfing_cond_up = open <= math.min(close[1],open[1]) and 
                      close >= math.max(close[1],open[1]) and 
@@ -64,14 +59,7 @@ engulfing_cond_up = open <= math.min(close[1],open[1]) and
                      getRange(open[1], close[1])/getRange(high[1], low[1]) * 100> min_body_to_range_pct_lt and
                      getRange(open, close)/getRange(high, low) * 100> min_body_to_range_pct_rt
 
-con_up = engulfing_cond_up
-if filter_by_atr and engulfing_cond_up
-    con_up := getRange(open, close)>atr?true:false
-engulfing_bar_close_above_prev_max = close > high[1]
-if setting_engulfing_bar_close_beyond_prev_max and engulfing_cond_up
-    con_up := engulfing_bar_close_above_prev_max ? true:false
-if setting_engulfing_bar_close_beyond_prev_max and engulfing_cond_up and filter_by_atr
-    con_up := engulfing_bar_close_above_prev_max ? true:false
+con_up = engulfing_cond_up and engulfing_body_ok and (not setting_engulfing_bar_close_beyond_prev_max or close > high[1])
 
 // Display engulfing body percentage in comparison with its range (high and low)
 if display_body_to_range_label and (engulfing_cond_dn or engulfing_cond_up)
@@ -264,13 +252,15 @@ plotshape(con_hhll_up_loc, 'upwards',     style = shape.arrowup,      location =
 //---------------------- Candlestick Higher Highs and Lower Lows ----------------------//
 //---------------------- ATR Warning Indicator ----------------------//
 enableATR_warning      = input.bool(false, "Enable ATR Warning Indicator", group = "7. ATR Warning") // true
-int __atrWarning = input.int(14, "ATR", step = 1, group = "7. ATR Warning")
+int atr_warning_length = input.int(14, "ATR length", minval = 1, step = 1, group = "7. ATR Warning")
 
-atr_current_bar = ta.atr(1)
-atr_cond_over = atr_current_bar >= __atrWarning
-atr_cond_uder = atr_current_bar < __atrWarning
+// Compare the current bar's true range with its average true range
+atr_warning = ta.atr(atr_warning_length)
+atr_current_bar = ta.tr(true)
+atr_cond_over = atr_current_bar >= atr_warning
+atr_cond_under = atr_current_bar < atr_warning
 plotshape(atr_cond_over, "Over ATR", style = shape.circle, location = location.bottom, color = color.new(color.black, 0), display = enableATR_warning?display.all:display.none)
-plotshape(atr_cond_uder, "Under ATR", style = shape.circle, location = location.bottom, color = color.new(color.silver, (1-atr_current_bar/atr)*100), display = enableATR_warning?display.all:display.none)
+plotshape(atr_cond_under, "Under ATR", style = shape.circle, location = location.bottom, color = color.new(color.silver, (1-atr_current_bar/atr_warning)*100), display = enableATR_warning?display.all:display.none)
 //---------------------- ATR Warning Indicator ----------------------//
 
 //---------------------- Tom's 4 bar fractal ----------------------//

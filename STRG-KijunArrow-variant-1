@@ -79,18 +79,20 @@ _contract = contract == 0 ? strategy.initial_capital / close: contract //get con
 if longCondition
     strategy.close('S', comment = 'Close S')
     strategy.entry('L', strategy.long, _contract)
-    strategy.exit("Initial Stop", "L", stop = Kijun)
     alert("Go long at " + str.tostring(close, "#.00)"))
     if(predefinedRR)
         strategy.exit("Exit L", "L", stop = close - __stopLossDis, limit = close + __takeProfitDis, comment_loss = 'StopLoss', comment_profit = 'Profit')
+    else
+        strategy.exit("Initial Stop L", "L", stop = Kijun)
 
 if shortCondition
     strategy.close('L', comment = 'Close L')
     strategy.entry('S', strategy.short, _contract)
-    strategy.exit("Initial Stop", "S", stop = Kijun)
     alert("Go short at " + str.tostring(close, "#.00)"))
     if(predefinedRR)
         strategy.exit("Exit S", "S", stop = close + __stopLossDis, limit = close - __takeProfitDis, comment_loss = 'StopLoss', comment_profit = 'Profit')
+    else
+        strategy.exit("Initial Stop S", "S", stop = Kijun)
 if(predefinedRR == false and strategy.position_size>0 and shortConditionK) //exit long position once K turns south
     strategy.close('L', comment = 'Stoploss L')
 if(predefinedRR == false and strategy.position_size<0 and longConditionK) //exit short position once K turns north
