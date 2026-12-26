@@ -73,7 +73,9 @@ cond_go_short   = year >= _year and (not no_filter or cond_go_shortK) and (not c
 exitCondition = _existingArrowDirection == 1 and year >= _year
 __stopLossDis    = _atr * _atrNumStop
 __takeProfitDis  = _atr * _atrNumProfit
-_contract = contract == 0 ? strategy.initial_capital / close: contract //get contract no. based on initial capital if left to 0
+// If contract size is left at 0, size from the smaller of initial capital and current equity, less 2% for a gap
+// before the next open. Sizing from initial capital alone cannot be funded after a loss when margin is 100%
+_contract = contract == 0 ? math.min(strategy.initial_capital, strategy.equity) * 0.98 / close : contract
 
 LONG_ID  = 'New Long'
 SHORT_ID = 'New Short'

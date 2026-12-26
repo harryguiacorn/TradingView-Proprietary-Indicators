@@ -212,6 +212,7 @@ Visibility limits (1440/240/60/15) and labels ("K-1D", "K-4h"...) are hard-coded
 - P3: `_arrowHOLP` and `_arrowLOHP` are never used.
 
 **STRG-KijunArrow (all three)**
+- P2, since fixed: automatic order size used the full starting capital, so with 100% margin no trade could be funded once equity fell below it. It now uses 98% of the smaller of starting capital and equity. When moving to v6, set `margin_short=50`, because the v6 default of 100 can still margin-call shorts.
 - P2: `"#.00)"` puts a stray `)` in alert messages and cuts forex prices to two decimals. Use `str.tostring(close, format.mintick)`.
 - P3: the four filter branches reduce to one line per side:
   `longCondition = longConditionK and (not chikou_span_filter or chikou_span_long) and (not kumo_filter or kumo_long)`
