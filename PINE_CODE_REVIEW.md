@@ -6,7 +6,7 @@ Reviewed 2026-12-25 at commit `c4902df`: all 20 `.pine` files plus the 3 extensi
 
 **Priority.** P1 = wrong result, or a setting that does nothing. P2 = misleading, fragile or slow. P3 = cleanup.
 
-**Status.** Findings 1-11, 13 and 14 have since been edited in the scripts and still need testing on TradingView. All 12 edited scripts ran in PineTS 0.13.2 on synthetic data. The `2400` session text in MACD-V and Flip Flop is now `0000`. The two v4 scripts ran as temporary v5 copies. The multi-timeframe option in `FlipFlop_IchimokuCloud` fails there, in unchanged code. Line numbers below refer to the reviewed commit.
+**Status.** Findings 1-11, 13 and 14 have since been edited in the scripts and still need testing on TradingView. All 12 edited scripts ran in PineTS 0.13.2 on synthetic data. The `2400` session text in MACD-V and Flip Flop is now `0000`. The three v4 scripts have since been converted to v6, and match their earlier output in PineTS. The multi-timeframe option in `FlipFlop_IchimokuCloud` fails there, in unchanged code. Line numbers below refer to the reviewed commit.
 
 ## 1. Summary
 

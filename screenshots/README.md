@@ -66,10 +66,14 @@ Taken 2026-12-25 with PineTS 0.13.2 and the Vela chart library. Prices are made 
 
 ![Swoosh Indicator.pine, Vortex on](Swoosh_Vortex-on.png)
 
-### QuantityQualityCommitment.pine, test copy converted to v5
+### QuantityQualityCommitment.pine, default settings
 
-![QuantityQualityCommitment.pine, test copy converted to v5](QuantityQualityCommitment.png)
+![QuantityQualityCommitment.pine, default settings](QuantityQualityCommitment.png)
 
-### CommitmentGauge.pine, test copy converted to v5
+### CommitmentGauge.pine, default settings
 
-![CommitmentGauge.pine, test copy converted to v5](CommitmentGauge.png)
+![CommitmentGauge.pine, default settings](CommitmentGauge.png)
+
+### Candle Count with labels, default settings
+
+![Candle Count with labels, default settings](CandleCount.png)
